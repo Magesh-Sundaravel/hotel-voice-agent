@@ -1,5 +1,7 @@
 # Groq API (checked 2026-11-02)
 
+Historical: Groq is no longer used; the CLI and evals run on Claude Haiku (docs/decisions/007-claude-haiku-local-only.md).
+
 ## 1. Endpoint and auth
 Src: https://console.groq.com/docs/api-reference , https://console.groq.com/docs/openai
 - Base URL `https://api.groq.com/openai/v1`; `POST /chat/completions`.

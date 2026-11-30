@@ -4,7 +4,7 @@
         --secret-id <elevenlabs-secret-id>
 
 Nothing is sent to ElevenLabs. Field names follow docs/external/elevenlabs.md,
-section 2; see docs/setup-elevenlabs-twilio.md for what to check on first paste.
+section 2; see docs/setup-elevenlabs.md for what to check on first paste.
 """
 
 import argparse
@@ -15,7 +15,7 @@ from src.agent.registry import build_registry
 from src.db.seed import seed_repository
 from src.tools.context import CallContext
 
-# ElevenLabs' minimum webhook timeout; the backend enforces the real 1.5 s budget.
+# ElevenLabs' minimum webhook timeout; the backend enforces its own 4 s budget.
 TIMEOUT_S = 5
 
 # Filled by ElevenLabs from the call, never by the model.

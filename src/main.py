@@ -17,7 +17,7 @@ from src.db.postgres import (
 )
 from src.email.sender import GmailSender
 from src.tools.send_confirmation_email import drain_background
-from src.voice import llm_proxy, webhooks
+from src.voice import webhooks
 
 
 @asynccontextmanager
@@ -56,7 +56,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Hotel Voice Agent", lifespan=lifespan)
 app.include_router(webhooks.router)
-app.include_router(llm_proxy.router)
 
 
 class HealthResponse(BaseModel):

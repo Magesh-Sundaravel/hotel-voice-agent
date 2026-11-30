@@ -2,7 +2,8 @@
 
 import re
 
-import httpx
+import anthropic
+import httpx2
 import pytest
 
 from evals.run import Report, break_tools, run_dataset, select_cases
@@ -103,7 +104,9 @@ class FailsOnceLLM:
         """Fail once, then delegate."""
         if not self._failed:
             self._failed = True
-            raise httpx.ReadTimeout("slow")
+            raise anthropic.APITimeoutError(
+                request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+            )
         return await self._inner.complete(messages, tools)
 
 

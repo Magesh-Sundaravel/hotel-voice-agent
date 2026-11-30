@@ -1,12 +1,13 @@
 [project]
 name = "hotel-voice-agent"
 version = "0.1.0"
-description = "24/7 AI phone receptionist for a hotel, in Italian and English (ElevenLabs, Groq, FastAPI, Supabase)"
+description = "24/7 AI phone receptionist for a hotel, in Italian and English (ElevenLabs, Claude, FastAPI, Supabase)"
 authors = [
     { name = "Magesh Sundaravel", email = "magesh094@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.14.0",
     "asyncpg>=0.32.0",
     "fastapi>=0.162.0",
     "httpx>=0.28.1",
@@ -17,6 +18,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.17.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.4.1.post1",
     "ruff>=0.17.3",

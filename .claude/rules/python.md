@@ -9,4 +9,3 @@
 - No bare `except:`; catch specific exceptions
 - Tests with pytest in tests/; run `uv run pytest -q` before saying a task is done
 - Docker for deployment; never commit a real .env, only .env.example
-- Secrets in production live in AWS Secrets Manager, not .env

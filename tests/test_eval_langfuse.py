@@ -206,10 +206,10 @@ class FakeExperiment:
 
 
 def _wire(monkeypatch: pytest.MonkeyPatch, fake: FakeExperiment) -> None:
-    """Replace Langfuse and Groq with fakes. Both runs of en-case pass."""
+    """Replace Langfuse and Claude with fakes. Both runs of en-case pass."""
     monkeypatch.setattr(observability, "run_experiment", fake)
     llm = scripted_runs()  # one script for the whole run, like the real client's state
-    monkeypatch.setattr(run, "GroqClient", lambda *a, **k: llm)
+    monkeypatch.setattr(run, "ClaudeClient", lambda *a, **k: llm)
     monkeypatch.setattr(run, "git_sha", lambda: "abc1234")
     monkeypatch.setattr(run, "sync_prompt", lambda sha: 7)
     monkeypatch.setattr(run, "sync_dataset", lambda dataset: None)
@@ -222,7 +222,7 @@ def test_an_experiment_run_reports_and_scores_every_case(
     fake = FakeExperiment(DATASET)
     _wire(monkeypatch, fake)
 
-    report = run.run_on_langfuse(DATASET, Settings(groq_api_key="k"), repeats=2)
+    report = run.run_on_langfuse(DATASET, Settings(anthropic_api_key="k"), repeats=2)
 
     assert report.overall_pass_rate == 0.75
     assert [(s["name"], s["value"]) for s in fake.scores] == [
@@ -240,7 +240,9 @@ def test_the_run_is_named_and_described_so_runs_can_be_compared(
     fake = FakeExperiment(DATASET)
     _wire(monkeypatch, fake)
 
-    run.run_on_langfuse(DATASET, Settings(groq_api_key="k", groq_model="m"), repeats=2)
+    run.run_on_langfuse(
+        DATASET, Settings(anthropic_api_key="k", anthropic_model="m"), repeats=2
+    )
 
     call = fake.calls[0]
     assert call["dataset_name"] == run.DATASET_NAME
@@ -269,7 +271,7 @@ def test_a_case_whose_task_crashed_counts_as_failed_not_missing(
 
     _wire(monkeypatch, CrashingExperiment(DATASET))
 
-    report = run.run_on_langfuse(DATASET, Settings(groq_api_key="k"), repeats=2)
+    report = run.run_on_langfuse(DATASET, Settings(anthropic_api_key="k"), repeats=2)
 
     assert report.overall_pass_rate == 0.0
     assert [c.case_id for c in report.cases] == ["en-case", "it-case"]
@@ -286,7 +288,7 @@ def test_a_partial_run_runs_only_the_chosen_case_and_says_so(
     monkeypatch.setattr(run, "sync_dataset", synced.append)
 
     report = run.run_on_langfuse(
-        DATASET, Settings(groq_api_key="k"), repeats=1, case_ids=["en-case"]
+        DATASET, Settings(anthropic_api_key="k"), repeats=1, case_ids=["en-case"]
     )
 
     assert [c.case_id for c in report.cases] == ["en-case"]

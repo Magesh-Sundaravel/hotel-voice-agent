@@ -211,7 +211,7 @@ def turn_span(user_text: str, name: str = TURN_NAME) -> Iterator[Observation]:
 
 
 def generation(model: str, messages: list[dict[str, Any]]) -> Any:
-    """One model invocation (an LLM call), input in OpenAI message format."""
+    """One model invocation (an LLM call), input as the messages sent to the model."""
     return _observe(
         as_type="generation", name=GENERATION_NAME, model=model, input=messages
     )
@@ -331,7 +331,7 @@ def run_experiment(
 ) -> str | None:
     """Run `task` on the active items of a dataset, as one Langfuse experiment.
 
-    Items run one at a time (the Groq free tier is rate limited). Call this from
+    Items run one at a time (keeps the model rate limits easy to stay under). Call this from
     sync code: the SDK starts its own event loop for an async `task`.
 
     Args:

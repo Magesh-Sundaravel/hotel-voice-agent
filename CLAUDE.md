@@ -4,10 +4,10 @@
 
 ## Stack
 - Voice: ElevenLabs Agents (STT, TTS, turn-taking)
-- Phone: Twilio number -> ElevenLabs native Twilio integration (docs/decisions/006-twilio.md)
-- LLM: built into ElevenLabs on live calls (docs/decisions/005-elevenlabs-llm.md). Groq runs the evals and the CLI; the `/llm` proxy to Groq is kept but unused
+- Phone: none; the agent runs in the ElevenLabs browser widget (docs/decisions/007-claude-haiku-local-only.md)
+- LLM: Claude Haiku (`claude-haiku-5-5`) everywhere: built into ElevenLabs on live calls, Anthropic API for the evals and the CLI (docs/decisions/007-claude-haiku-local-only.md)
 - Backend: FastAPI (Python 3.12, uv). Hosts the tools the agent calls.
-- Deployment: local Docker Compose + ngrok (AWS is a future option)
+- Deployment: local only (uvicorn or Docker Compose) + ngrok
 - Data: Supabase (guests, rooms, rates, reservations, call log)
 - Integrations: Gmail (read + send; confirmations carry an .ics invite)
 - Observability + evals: Langfuse Cloud (phones and emails masked before traces are sent)
@@ -15,7 +15,7 @@
 ## Layout
 - src/agent/  system prompt, tool registry
 - src/tools/  one module per tool
-- src/voice/  ElevenLabs / Twilio glue
+- src/voice/  ElevenLabs glue
 - src/db/     all Supabase access
 - tests/      unit tests
 - evals/      golden dataset (source of truth) + runner

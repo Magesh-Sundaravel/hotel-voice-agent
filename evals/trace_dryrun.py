@@ -1,6 +1,6 @@
 """Dry run: send one fake call through the agent loop and trace it to Langfuse.
 
-Uses a scripted LLM (no Groq key needed) and an in-memory hotel. The caller text
+Uses a scripted LLM (no API key needed) and an in-memory hotel. The caller text
 holds a fake email and phone so you can check in Langfuse that they are masked.
 
 Run: `uv run python -m evals.trace_dryrun`
