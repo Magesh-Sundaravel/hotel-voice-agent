@@ -9,14 +9,14 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Any
 
-import httpx
+from anthropic import APIError, AsyncAnthropic
 from pydantic import BaseModel
 
 from evals.schema import GOLDEN_PATH, Dataset, EvalCase
 from evals.scoring import score_turn
 from evals.sync import DATASET_NAME, git_sha, sync_dataset, sync_prompt
 from src import observability
-from src.agent.llm import ChatMessage, GroqClient, LLMClient, ToolCall
+from src.agent.llm import ChatMessage, ClaudeClient, LLMClient, ToolCall
 from src.agent.loop import run_turn
 from src.agent.prompt import PROMPT_NAME, build_system_prompt
 from src.agent.registry import Tool, build_registry
@@ -132,7 +132,7 @@ async def _run_case_once(
             language = turn.language or language
             try:
                 result = await run_turn(llm, registry, history, turn.caller)
-            except httpx.HTTPError as error:
+            except APIError as error:
                 failures.append(f"request failed: {type(error).__name__}")
                 break
             new_messages = result.history[len(history) :]
@@ -261,7 +261,7 @@ def run_on_langfuse(
 
     Args:
         dataset: The golden dataset.
-        settings: Groq key and model.
+        settings: Anthropic key and model.
         repeats: How many times to run each case.
         case_ids: Run only these case ids.
         tags: Run only cases with any of these tags.
@@ -285,8 +285,8 @@ def run_on_langfuse(
     async def task(*, item: Any, **_: Any) -> dict[str, Any]:
         start = time.monotonic()
         # Built here, not outside: the SDK runs this task on its own event loop.
-        async with httpx.AsyncClient(timeout=30) as http:
-            llm = GroqClient(settings.groq_api_key, settings.groq_model, http)
+        async with AsyncAnthropic(api_key=settings.anthropic_api_key) as sdk:
+            llm = ClaudeClient(sdk, settings.anthropic_model)
             summary = await _run_case(
                 cases[item.id], llm, dataset.today, system_prompt, repeats
             )
@@ -313,7 +313,7 @@ def run_on_langfuse(
             "git_sha": sha,
             "prompt_name": PROMPT_NAME,
             "prompt_version": str(prompt_version),
-            "model": settings.groq_model,
+            "model": settings.anthropic_model,
             "tools": ",".join(registry),
             "tools_hash": tools_fingerprint(registry),
             "repeats": str(repeats),
@@ -341,9 +341,9 @@ def run_on_langfuse(
 
 
 async def _run_local(dataset: Dataset, settings: Settings, repeats: int) -> Report:
-    """Run the dataset against Groq without touching Langfuse."""
-    async with httpx.AsyncClient(timeout=30) as http:
-        llm = GroqClient(settings.groq_api_key, settings.groq_model, http)
+    """Run the dataset against Claude without touching Langfuse."""
+    async with AsyncAnthropic(api_key=settings.anthropic_api_key) as sdk:
+        llm = ClaudeClient(sdk, settings.anthropic_model)
         return await run_dataset(dataset, llm, repeats)
 
 
@@ -361,7 +361,7 @@ def _print_report(report: Report) -> None:
 
 
 def main() -> None:
-    """Run the golden dataset against Groq and print the report.
+    """Run the golden dataset against Claude and print the report.
 
     With Langfuse keys set, the run is synced and recorded as an experiment.
     Without them it runs locally and nothing is uploaded.

@@ -1,6 +1,6 @@
 # 006: Twilio number with the ElevenLabs native integration
 
-Status: accepted (2026-11-15). Supersedes the Telnyx part of 001; the rest of 001 stands.
+Status: superseded by 007-claude-haiku-local-only.md (2026-11-30): no phone number; the agent is used in the ElevenLabs widget. Kept for the record and as the way to add a number later.
 
 ## Decision
 The hotel number is a Twilio number, connected through ElevenLabs' native Twilio integration (import with Account SID + Auth Token, assign the agent), not a Telnyx SIP trunk.

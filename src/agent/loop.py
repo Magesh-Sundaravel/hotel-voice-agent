@@ -12,7 +12,9 @@ from src.agent.registry import Tool
 logger = logging.getLogger(__name__)
 
 MAX_TOOL_ROUNDS = 5
-TOOL_TIMEOUT_S = 1.5  # the latency budget for a tool, see .claude/rules/voice.md
+# 4 s, not the ~1.5 s in .claude/rules/voice.md: a booking is ~10 queries at ~200 ms
+# from a laptop to Supabase. ElevenLabs waits 5 s (export_tools.TIMEOUT_S).
+TOOL_TIMEOUT_S = 4.0
 # Last resort when the model gives no words. English only: the loop does not know
 # the caller's language, and silence on a phone call is worse.
 FALLBACK_REPLY = "Sorry, I can't check that right now."

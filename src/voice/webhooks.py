@@ -123,7 +123,7 @@ async def call_tool(
         raise HTTPException(status_code=404, detail="unknown tool")
     extra = body.model_extra or {}
     arguments = json.dumps(extra)
-    # A language the model passed is the freshest; else what the /llm proxy saw.
+    # A language the model passed is the freshest; else what an earlier tool said.
     # Only those reach the call log; the default is a guess, for the trace tag only.
     spoken = as_language(extra.get("language")) if "language" in extra else None
     if spoken:

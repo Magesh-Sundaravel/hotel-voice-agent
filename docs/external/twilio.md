@@ -1,4 +1,6 @@
 # Twilio -> ElevenLabs Agents, inbound (checked 2026-11-15)
+
+Historical: no phone number is connected (docs/decisions/007-claude-haiku-local-only.md). Kept as the starting point if one is added.
 Official docs only. ElevenLabs index: https://elevenlabs.io/docs/eleven-agents/llms.txt
 
 ## 1. Native integration
@@ -52,4 +54,4 @@ Src: https://www.twilio.com/en-us/sip-trunking/pricing/it (as of Oct 2026)
 
 ## Impact on this repo (checked 2026-11-15)
 - Tool webhooks bind `call_id` to `system__conversation_id` and `caller_phone` to `system__caller_id` (`src/voice/export_tools.py`). Both are filled on Twilio calls, so nothing in the code changes.
-- `X-Call-Id` on the unused `/llm` proxy also carries `system__conversation_id`, not the SIP-only `system__call_id`.
+- `X-Call-Id` on the `/llm` proxy (removed by decision 007) carried `system__conversation_id`, not the SIP-only `system__call_id`.

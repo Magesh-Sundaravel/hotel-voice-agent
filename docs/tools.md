@@ -12,7 +12,7 @@ The model decides when and how to call a tool from its description and its param
 The loop (`src/agent/loop.py`, also behind the webhooks) returns these before or around the tool itself:
 - unknown_tool: no tool with that name
 - invalid_arguments: the arguments do not fit the schema; `fields: [str]` names the bad arguments (names only, never values; empty when the JSON itself is broken)
-- tool_timeout: the tool took longer than 1.5 s
+- tool_timeout: the tool took longer than 4 s
 - tool_error: the tool raised an unexpected error
 
 ## TEMPLATE_tool_name

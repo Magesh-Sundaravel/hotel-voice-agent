@@ -12,8 +12,9 @@ from datetime import date
 from email.message import EmailMessage
 
 import httpx
+from anthropic import APIError, AsyncAnthropic
 
-from src.agent.llm import ChatMessage, GroqClient
+from src.agent.llm import ChatMessage, ClaudeClient
 from src.agent.loop import run_turn
 from src.agent.prompt import build_system_prompt
 from src.agent.registry import build_registry
@@ -44,7 +45,10 @@ async def main(caller_phone: str | None, real_email: bool) -> None:
     settings = Settings()
     repo = seed_repository()
     ctx = CallContext(call_id=f"cli-{uuid.uuid4().hex[:8]}", caller_phone=caller_phone)
-    async with httpx.AsyncClient(timeout=15) as http:
+    async with (
+        httpx.AsyncClient(timeout=15) as http,
+        AsyncAnthropic(api_key=settings.anthropic_api_key) as sdk,
+    ):
         sender: EmailSender = PrintingEmailSender()
         if real_email:
             sender = GmailSender(
@@ -55,7 +59,7 @@ async def main(caller_phone: str | None, real_email: bool) -> None:
                 refresh_token=settings.google_refresh_token,
             )
         registry = build_registry(repo, repo, ctx, sender=sender)
-        llm = GroqClient(settings.groq_api_key, settings.groq_model, http)
+        llm = ClaudeClient(sdk, settings.anthropic_model)
         history = [
             ChatMessage(role="system", content=build_system_prompt(date.today()))
         ]
@@ -68,7 +72,7 @@ async def main(caller_phone: str | None, real_email: bool) -> None:
                 break
             try:
                 result = await run_turn(llm, registry, history, text)
-            except httpx.HTTPError as error:
+            except APIError as error:
                 print(f"error: {type(error).__name__}")
                 continue
             history = result.history

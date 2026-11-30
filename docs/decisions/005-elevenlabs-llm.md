@@ -1,6 +1,6 @@
 # 005: ElevenLabs built-in LLM for live calls
 
-Status: accepted (2026-11-15). Supersedes the LLM part of 001; the rest of 001 stands.
+Status: accepted (2026-11-15). Supersedes the LLM part of 001; the rest of 001 stands. Its Groq evals and `/llm` proxy are superseded by 007-claude-haiku-local-only.md (Claude Haiku everywhere, proxy removed).
 
 ## Decision
 Live calls use an LLM built into ElevenLabs Agents (`claude-haiku-5.5`, picked in the agent's LLM dropdown), not Groq behind our `/llm` proxy.
