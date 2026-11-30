@@ -50,7 +50,7 @@ class HotelRepository(Protocol):
 
 
 class InMemoryHotelRepository:
-    """HotelRepository backed by lists, for tests and the local CLI."""
+    """HotelRepository backed by lists, for tests and evals."""
 
     def __init__(
         self, room_types: list[RoomType], rates: list[Rate], stays: list[Stay]

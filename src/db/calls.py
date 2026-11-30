@@ -58,7 +58,7 @@ class CallLogRepository(Protocol):
 
 
 class InMemoryCallLogRepository:
-    """Call log kept in memory, for tests and the CLI.
+    """Call log kept in memory, for tests.
 
     Unlike Postgres, it keeps a reference without checking that the booking exists.
     """

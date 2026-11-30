@@ -1,6 +1,6 @@
 # 006: Twilio number with the ElevenLabs native integration
 
-Status: superseded by 007-claude-haiku-local-only.md (2026-11-30): no phone number; the agent is used in the ElevenLabs widget. Kept for the record and as the way to add a number later.
+Status: superseded by 001-elevenlabs-local-widget.md (2026-11-30): no phone number; the agent is used in the ElevenLabs widget. Kept for the record and as the way to add a number later.
 
 ## Decision
 The hotel number is a Twilio number, connected through ElevenLabs' native Twilio integration (import with Account SID + Auth Token, assign the agent), not a Telnyx SIP trunk.
@@ -8,7 +8,7 @@ The hotel number is a Twilio number, connected through ElevenLabs' native Twilio
 - First test call on a US local number. An Italian number follows once Twilio approves the Regulatory Bundle.
 
 ## Alternatives considered
-- Telnyx SIP trunk (001): cheaper, and a SIP trunk works with any voice platform. But we would configure the trunk by hand (FQDN connection, transport, outbound profile, media encryption), and the caller ID was unverified without extra SIP headers.
+- Telnyx SIP trunk: cheaper, and a SIP trunk works with any voice platform. But we would configure the trunk by hand (FQDN connection, transport, outbound profile, media encryption), and the caller ID was unverified without extra SIP headers.
 - Twilio SIP trunk to ElevenLabs: same manual work as Telnyx, with no gain over the native integration.
 
 ## Why

@@ -49,7 +49,7 @@ The loop (`src/agent/loop.py`, also behind the webhooks) returns these before or
 - A stay that crosses the low/high season boundary is priced night by night, hence `per_night_eur`.
 
 ## Call context (not a tool)
-The booking tools need two facts the model must never generate: the call's `call_id` and the caller's phone (E.164, or none when the number is withheld). They come from a `CallContext` bound when the registry is built and never appear in a tool's parameters. The text CLI makes a random `call_id` and takes `--caller-phone`. Each eval case sets its own caller phone, or none. In step 1 the ElevenLabs webhook fills the same object (`system__conversation_id`, `system__caller_id`).
+The booking tools need two facts the model must never generate: the call's `call_id` and the caller's phone (E.164, or none when the number is withheld). They come from a `CallContext` bound when the registry is built and never appear in a tool's parameters. Each eval case sets its own caller phone, or none. In step 1 the ElevenLabs webhook fills the same object (`system__conversation_id`, `system__caller_id`).
 
 Rules shared by the booking tools:
 - The agent reads the full booking back and gets an explicit yes before `create_booking`, `modify_booking` or `cancel_booking`.

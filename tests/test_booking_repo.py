@@ -1,6 +1,6 @@
 """Contract tests for BookingRepository, run against every implementation.
 
-The same tests run on the in-memory repository (CLI, evals, tool tests) and on the
+The same tests run on the in-memory repository (evals, tool tests) and on the
 Postgres one, so the fake cannot drift from the real database. The Postgres run
 uses a transaction that is rolled back, and is skipped when DATABASE_URL is not set.
 """

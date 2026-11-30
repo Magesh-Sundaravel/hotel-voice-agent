@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     elevenlabs_api_key: str = ""
     anthropic_api_key: str = ""
-    # Same model as the ElevenLabs agent on live calls (docs/decisions/007).
+    # Same model as the ElevenLabs agent on live calls (docs/decisions/005-claude-haiku.md).
     anthropic_model: str = "claude-haiku-5-5"
     # The ElevenLabs agent's default language (docs/setup-elevenlabs.md,
     # step 4): a call's language until language_detection switches it.
