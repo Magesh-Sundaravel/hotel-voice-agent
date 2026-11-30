@@ -1,10 +1,10 @@
-"""Print the ElevenLabs webhook tool configs from the registry, to paste in the dashboard.
+"""Print the ElevenLabs webhook tool configs from the registry, to push with the API.
 
     uv run python -m src.voice.export_tools --base-url https://<ngrok-domain> \\
         --secret-id <elevenlabs-secret-id>
 
 Nothing is sent to ElevenLabs. Field names follow docs/external/elevenlabs.md,
-section 2; see docs/setup-elevenlabs.md for what to check on first paste.
+section 2; see docs/setup-elevenlabs.md, section 4, for the API commands.
 """
 
 import argparse

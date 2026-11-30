@@ -166,7 +166,7 @@ class _Reservation(BaseModel):
 
 
 class InMemoryBookingRepository(InMemoryHotelRepository):
-    """The in-memory hotel with bookings, for tests, evals and the CLI.
+    """The in-memory hotel with bookings, for tests and evals.
 
     Implements both HotelRepository and BookingRepository, so a booking made here
     is seen by count_booked. It tracks room counts, not room numbers.

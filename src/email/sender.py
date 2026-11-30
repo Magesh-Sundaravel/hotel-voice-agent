@@ -36,7 +36,7 @@ class EmailSender(Protocol):
 
 
 class FakeEmailSender:
-    """Keeps sent emails in memory, for tests, evals and the CLI."""
+    """Keeps sent emails in memory, for tests and evals."""
 
     def __init__(self, address: str = "reception@hotel.example") -> None:
         """Start with no emails sent.

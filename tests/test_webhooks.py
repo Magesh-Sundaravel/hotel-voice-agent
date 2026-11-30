@@ -154,7 +154,7 @@ async def test_a_withheld_number_is_treated_as_none(
 async def test_a_tool_gets_its_arguments_from_the_body(
     client: httpx.AsyncClient,
 ) -> None:
-    """The same result the CLI and evals get for the same arguments."""
+    """The same result the evals get for the same arguments."""
     response = await client.post(
         "/tools/check_availability",
         json=_body(check_in="2027-02-03", check_out="2027-02-05", guests=4),

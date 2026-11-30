@@ -1,6 +1,6 @@
 """Fake seed data. Fictional, per docs/data-model.md.
 
-The single source for the seed hotel: the in-memory repository (CLI, evals, tests)
+The single source for the seed hotel: the in-memory repository (evals, tests)
 and the Postgres seed loader (src/db/migrate.py) both read these lists.
 """
 

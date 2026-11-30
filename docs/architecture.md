@@ -1,7 +1,7 @@
 # Architecture
 
 ## Call flow
-1. The guest talks to the ElevenLabs agent in the browser (the agent's test widget). There is no phone number (docs/decisions/007-claude-haiku-local-only.md)
+1. The guest talks to the ElevenLabs agent in the browser (the agent's test widget). There is no phone number (docs/decisions/001-elevenlabs-local-widget.md)
 2. ElevenLabs does STT -> LLM -> TTS. The LLM is Claude Haiku, built into ElevenLabs (see LLM path)
 3. When the LLM calls a tool, ElevenLabs hits our FastAPI backend through ngrok
 4. Backend reads/writes Supabase and Gmail and returns a result
@@ -16,7 +16,7 @@ Supabase is the hosted free tier. Nothing is deployed to a cloud server.
 ## Components
 | Component | Owns | Code |
 |---|---|---|
-| ElevenLabs agent | voice, turn-taking, LLM, system prompt and tool definitions (both exported from the repo) | dashboard config, `src/voice/export_prompt.py`, `src/voice/export_tools.py` |
+| ElevenLabs agent | voice, turn-taking, LLM, system prompt and tool definitions (both exported from the repo) | agent config, pushed with the ElevenLabs API (docs/setup-elevenlabs.md), from `src/voice/export_prompt.py` and `src/voice/export_tools.py` |
 | FastAPI backend (local, via ngrok) | tool webhooks, system prompt source | src/tools/, src/voice/, src/agent/ |
 | Supabase (hosted) | guests, rooms, room types, rates, reservations, call log (see data-model.md) | src/db/ |
 | Gmail | send confirmations (with .ics invite) and follow-ups; read on demand | src/email/, src/tools/send_confirmation_email.py |
@@ -25,16 +25,16 @@ Supabase is the hosted free tier. Nothing is deployed to a cloud server.
 Room availability lives only in Supabase. There is no calendar integration; guests get a calendar invite as an `.ics` attachment on the confirmation email.
 
 ## LLM path
-Claude Haiku (`claude-haiku-5-5`) everywhere (docs/decisions/007-claude-haiku-local-only.md):
-- Live: the ElevenLabs built-in LLM, set on the agent. The prompt comes from `uv run python -m src.voice.export_prompt`, which prints `src/agent/prompts/receptionist.md` with `{{today}}` replaced by `{{system__time_date}}`; ElevenLabs fills it in the agent's timezone (Europe/Rome). Paste it into the dashboard again after every prompt change.
-- CLI and evals: the same prompt and model through the Anthropic API (`src/agent/llm.py`, thinking off for short spoken turns), so the evals test the model callers hear.
+Claude Haiku (`claude-haiku-5-5`) everywhere (docs/decisions/005-claude-haiku.md):
+- Live: the ElevenLabs built-in LLM, set on the agent. The prompt comes from `uv run python -m src.voice.export_prompt`, which prints `src/agent/prompts/receptionist.md` with `{{today}}` replaced by `{{system__time_date}}`; ElevenLabs fills it in the agent's timezone (Europe/Rome). Push it to the agent with the ElevenLabs API after every prompt change (docs/setup-elevenlabs.md, "After a change").
+- Evals: the same prompt and model through the Anthropic API (`src/agent/llm.py`, thinking off for short spoken turns), so the evals test the model callers hear.
 - Langfuse sees only the tool traces of a live call; the conversation itself stays in ElevenLabs.
 
 ## Tool webhooks
-One route, `POST /tools/{name}` (`src/voice/webhooks.py`), runs any registry tool through the same code as the CLI and evals (`run_tool`: argument validation, the 4 s budget, never raising).
+One route, `POST /tools/{name}` (`src/voice/webhooks.py`), runs any registry tool through the same code as the evals (`run_tool`: argument validation, the 4 s budget, never raising).
 The JSON body is the tool's arguments plus `call_id` (bound to `system__conversation_id`) and `caller_phone` (bound to `system__caller_id`), so the model never generates them. A caller ID that is not E.164 (empty, or a word for a withheld number) counts as withheld.
 Tool failures are `{ok: false, reason}` with HTTP 200 so the agent can say them. Only a bad secret (401) or an unknown tool (404) is an HTTP error.
-`src/voice/export_tools.py` prints the ElevenLabs tool configs from the registry, so the dashboard never drifts from the code.
+`src/voice/export_tools.py` prints the ElevenLabs tool configs from the registry, which are pushed with the ElevenLabs API (docs/setup-elevenlabs.md), so the agent's tools match the code.
 
 ## Authentication
 One shared secret, `WEBHOOK_SECRET`, sent by ElevenLabs as a Secret-type `X-Webhook-Secret` header on tool webhooks. FastAPI compares it in constant time (`hmac.compare_digest`); an unset secret refuses every request. The secret is in `.env` locally.

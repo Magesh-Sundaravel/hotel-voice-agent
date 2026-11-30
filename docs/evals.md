@@ -61,7 +61,7 @@ A case passes only if every check on every turn passes.
 While running, each finished case prints one progress line, e.g. `[3/29] PASS  en-relative-date  (1/1, 42s)` (PASS only when every repeat passed). The full report follows at the end.
 
 Run score = pass rate over all runs (cases x repeats), reported overall and split Italian vs English. A case that passes in some repeats and fails in others is listed as flaky.
-The evals run on Claude Haiku (`claude-haiku-5-5`) through the Anthropic API, the same model as the ElevenLabs agent on live calls (docs/decisions/007-claude-haiku-local-only.md). ElevenLabs still adds its own text and turn-taking, so a passing run is strong evidence, not proof, of how the live agent behaves.
+The evals run on Claude Haiku (`claude-haiku-5-5`) through the Anthropic API, the same model as the ElevenLabs agent on live calls (docs/decisions/005-claude-haiku.md). ElevenLabs still adds its own text and turn-taking, so a passing run is strong evidence, not proof, of how the live agent behaves.
 
 Each case runs `--repeats` times (default 5), sequentially. The Anthropic SDK retries HTTP 429 and 5xx itself. A request that still fails counts as a failed run with the reason `request failed: <error type>`; it does not stop the eval. A full default run is about 50 case runs, so use `--repeats 1` or 2 while iterating.
 Regression (a case that passed in the previous run of the same dataset and fails now) is NOT checked in code. The runner prints rates and flaky cases and always exits 0. Compare two experiments in the Langfuse UI.

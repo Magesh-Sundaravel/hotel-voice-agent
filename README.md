@@ -23,28 +23,28 @@ You (browser) -> ElevenLabs agent (speech to text, Claude Haiku, text to speech)
                          +-> tool webhooks -> FastAPI on my laptop (ngrok) -> Supabase, Gmail
 ```
 
-ElevenLabs handles speech and turn-taking. The LLM is Claude Haiku (`claude-haiku-5-5`), built into ElevenLabs, with the system prompt exported from this repo. The same prompt and model run in the text CLI and the evals through the Anthropic API, so the evals test the model you hear. When the model needs data, ElevenLabs calls the FastAPI tool webhooks. Full flow: [docs/architecture.md](docs/architecture.md).
+ElevenLabs handles speech and turn-taking. The LLM is Claude Haiku (`claude-haiku-5-5`), built into ElevenLabs, with the system prompt exported from this repo. The same prompt and model run in the evals through the Anthropic API, so the evals test the model you hear. When the model needs data, ElevenLabs calls the FastAPI tool webhooks. Full flow: [docs/architecture.md](docs/architecture.md).
 
 ## Stack
 
 | Concern | Choice |
 |---|---|
 | Voice | ElevenLabs Agents |
-| LLM | Claude Haiku 5.5: built into ElevenLabs on live conversations, Anthropic API for the CLI and evals |
+| LLM | Claude Haiku 5.5: built into ElevenLabs on live conversations, Anthropic API for the evals |
 | Backend | FastAPI, Python 3.12, uv |
 | Data | Supabase (hosted free tier) |
 | Email | Gmail API (confirmations with an `.ics` invite) |
 | Observability and evals | Langfuse Cloud, with phones and emails masked |
 | Run model | Local: uvicorn or Docker Compose, exposed through ngrok |
 
-Why these choices: [docs/decisions/](docs/decisions/), latest in [007](docs/decisions/007-claude-haiku-local-only.md).
+Why these choices: [docs/decisions/](docs/decisions/), model choice in [005](docs/decisions/005-claude-haiku.md).
 
 ## What it does
 
 - Tools: `check_availability`, `get_rates`, `get_guest_info`, `create_booking`, `get_booking`, `modify_booking`, `cancel_booking`, `send_confirmation_email` (Gmail, with an `.ics` invite), `take_message` (a message for reception, the handoff to a person) and `send_followup_email` (after a tool keeps failing). Contracts in [docs/tools.md](docs/tools.md).
-- `POST /tools/{name}`: tool webhooks for ElevenLabs, authenticated with a shared secret, running the same code as the CLI and evals (`src/voice/webhooks.py`).
+- `POST /tools/{name}`: tool webhooks for ElevenLabs, authenticated with a shared secret, running the same code as the evals (`src/voice/webhooks.py`).
 - Agent loop with native tool calling and no graph framework (`src/agent/`).
-- Postgres repository on Supabase, plus an in-memory one for the CLI, tests and evals (`src/db/`).
+- Postgres repository on Supabase, plus an in-memory one for tests and evals (`src/db/`).
 - Langfuse tracing of model calls, tool calls and eval runs, with PII masking (`src/observability.py`).
 - A bilingual golden eval dataset (Italian and English) with a runner and scorer (`evals/`).
 - Exporters for the ElevenLabs prompt and tool configs, so the dashboard never drifts from the code (`src/voice/`).
@@ -56,14 +56,6 @@ Requires Python 3.12, [uv](https://docs.astral.sh/uv/) and, for the voice agent,
 ```bash
 uv sync --all-extras
 cp .env.example .env     # fill in ANTHROPIC_API_KEY at minimum
-```
-
-Chat with the agent in the terminal, no voice involved:
-
-```bash
-uv run python -m src.agent.cli
-# call as returning guest Giulia Rossi (seed booking 482913):
-uv run python -m src.agent.cli --caller-phone +12025550101
 ```
 
 Run the backend for the voice agent (needs `DATABASE_URL` and `WEBHOOK_SECRET`, plus the `GOOGLE_*` and `GMAIL_SENDER` variables for emails; apply the schema once with `uv run python -m src.db.migrate --seed`):
@@ -87,7 +79,7 @@ Evals call Claude and send traces to Langfuse, so set `ANTHROPIC_API_KEY` and th
 ## Project layout
 
 ```
-src/agent/   system prompt, Claude client, agent loop, tool registry, text CLI
+src/agent/   system prompt, Claude client, agent loop, tool registry
 src/tools/   one module per tool
 src/voice/   ElevenLabs glue: tool webhooks, prompt and tool config export
 src/db/      all data access: Postgres on Supabase, plus an in-memory repo

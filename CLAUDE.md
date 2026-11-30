@@ -4,8 +4,8 @@
 
 ## Stack
 - Voice: ElevenLabs Agents (STT, TTS, turn-taking)
-- Phone: none; the agent runs in the ElevenLabs browser widget (docs/decisions/007-claude-haiku-local-only.md)
-- LLM: Claude Haiku (`claude-haiku-5-5`) everywhere: built into ElevenLabs on live calls, Anthropic API for the evals and the CLI (docs/decisions/007-claude-haiku-local-only.md)
+- Phone: none; the agent runs in the ElevenLabs browser widget (docs/decisions/001-elevenlabs-local-widget.md)
+- LLM: Claude Haiku (`claude-haiku-5-5`) everywhere: built into ElevenLabs on live calls, Anthropic API for the evals (docs/decisions/005-claude-haiku.md)
 - Backend: FastAPI (Python 3.12, uv). Hosts the tools the agent calls.
 - Deployment: local only (uvicorn or Docker Compose) + ngrok
 - Data: Supabase (guests, rooms, rates, reservations, call log)
@@ -23,7 +23,7 @@
 ## Commands
 - Install: `uv sync --all-extras`
 - Run:     `uv run uvicorn src.main:app --reload`
-- Prompt:  `uv run python -m src.voice.export_prompt` (paste into the ElevenLabs dashboard after every prompt change)
+- Prompt:  `uv run python -m src.voice.export_prompt` (push to the ElevenLabs agent after every prompt change: docs/setup-elevenlabs.md, "After a change")
 - Test:    `uv run pytest -q`
 - Evals:   `uv run python -m evals.run`
 - Migrate: `uv run python -m src.db.migrate [--seed]`
