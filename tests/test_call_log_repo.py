@@ -6,6 +6,7 @@ skipped when DATABASE_URL is not set.
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 import asyncpg
 import pytest
@@ -136,3 +137,54 @@ async def test_calls_are_kept_apart(repos: Repos) -> None:
     second = await repos.calls.get("conv-2")
     assert first is not None and second is not None
     assert (first.language, second.language) == ("it", "en")
+
+
+ENDED = datetime(2026, 12, 11, 10, 30, tzinfo=UTC)
+
+
+@pytest.mark.asyncio
+async def test_set_ended_at_stamps_an_existing_entry(repos: Repos) -> None:
+    """A call that used a tool gets its end time."""
+    await repos.calls.record(CallEvent(call_id="conv-1", outcome="booked"))
+
+    await repos.calls.set_ended_at("conv-1", ENDED)
+
+    entry = await repos.calls.get("conv-1")
+    assert entry is not None
+    assert entry.ended_at == ENDED
+    assert entry.outcome == "booked"
+
+
+@pytest.mark.asyncio
+async def test_set_ended_at_never_creates_an_entry(repos: Repos) -> None:
+    """A call that never used a tool has no row, and stays that way."""
+    await repos.calls.set_ended_at("conv-none", ENDED)
+
+    assert await repos.calls.get("conv-none") is None
+
+
+@pytest.mark.asyncio
+async def test_set_ended_at_twice_keeps_one_value(repos: Repos) -> None:
+    """A repeated or late delivery writes the same value again."""
+    await repos.calls.record(CallEvent(call_id="conv-1"))
+
+    await repos.calls.set_ended_at("conv-1", ENDED)
+    await repos.calls.set_ended_at("conv-1", ENDED)
+
+    entry = await repos.calls.get("conv-1")
+    assert entry is not None
+    assert entry.ended_at == ENDED
+
+
+@pytest.mark.asyncio
+async def test_a_later_tool_event_keeps_ended_at(repos: Repos) -> None:
+    """A tool event that arrives after the call ended does not erase the end time."""
+    await repos.calls.record(CallEvent(call_id="conv-1"))
+    await repos.calls.set_ended_at("conv-1", ENDED)
+
+    await repos.calls.record(CallEvent(call_id="conv-1", outcome="cancelled"))
+
+    entry = await repos.calls.get("conv-1")
+    assert entry is not None
+    assert entry.ended_at == ENDED
+    assert entry.outcome == "cancelled"

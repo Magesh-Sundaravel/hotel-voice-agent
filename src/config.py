@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     agent_language: Literal["it", "en"] = "en"
     # Shared secret ElevenLabs sends in X-Webhook-Secret on tool calls.
     webhook_secret: str = ""
+    # Signing secret of the ElevenLabs post-call webhook (ElevenLabs-Signature).
+    elevenlabs_post_call_secret: str = ""
     # Supabase session pooler connection string (Connect -> Session pooler).
     database_url: str = ""
     google_client_id: str = ""

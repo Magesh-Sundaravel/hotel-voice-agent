@@ -86,7 +86,7 @@ Modify and cancel are idempotent by `reference`.
 | followup_reason | text | nullable; `message` or `tool_failure:<topic>`; no PII |
 | reservation_id | uuid fk reservations | nullable |
 
-Written by the tool webhook (`src/voice/call_log.py`, `src/db/calls.py`): the first tool call in a call creates the row, later ones fill it in. A field left unset keeps its value, the latest outcome wins, and `needs_followup` once set stays set. `guest_id` comes from the reservation the call touched. A call that never uses a tool has no row. `ended_at` is not written yet (it needs ElevenLabs' post-call webhook).
+Written by the tool webhook (`src/voice/call_log.py`, `src/db/calls.py`): the first tool call in a call creates the row, later ones fill it in. A field left unset keeps its value, the latest outcome wins, and `needs_followup` once set stays set. `guest_id` comes from the reservation the call touched. A call that never uses a tool has no row. `ended_at` is written by the post-call webhook (`src/voice/post_call.py`): the call's start plus its duration, on an existing row only. If the webhook arrives before the last tool write, or fails, it stays empty.
 
 A failed or slow write (over 0.5 s) is logged as a warning with the call_id only, and the tool's answer is returned anyway.
 

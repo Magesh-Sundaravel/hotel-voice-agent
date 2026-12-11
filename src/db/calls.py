@@ -4,6 +4,7 @@ Only ids and flags are stored, never names, phones, emails or transcripts
 (docs/data-model.md, call_log).
 """
 
+from datetime import datetime
 from typing import Literal, Protocol
 
 from pydantic import BaseModel
@@ -36,6 +37,7 @@ class CallLogEntry(BaseModel):
     reference: str | None
     needs_followup: bool
     followup_reason: str | None
+    ended_at: datetime | None = None
 
 
 class CallLogRepository(Protocol):
@@ -46,6 +48,17 @@ class CallLogRepository(Protocol):
 
         A field the event leaves unset keeps its stored value; a set one replaces
         it. needs_followup, once true, stays true.
+
+        Raises:
+            CallLogError: The entry could not be written.
+        """
+        ...
+
+    async def set_ended_at(self, call_id: str, ended_at: datetime) -> None:
+        """Stamp the end of a call that already has an entry.
+
+        A call with no entry (no tool ran in it) is left without one. Setting the
+        same value again changes nothing.
 
         Raises:
             CallLogError: The entry could not be written.
@@ -79,7 +92,14 @@ class InMemoryCallLogRepository:
             or (old.needs_followup if old else False),
             followup_reason=event.followup_reason
             or (old.followup_reason if old else None),
+            ended_at=old.ended_at if old else None,
         )
+
+    async def set_ended_at(self, call_id: str, ended_at: datetime) -> None:
+        """Stamp the call's entry if it has one (see CallLogRepository.set_ended_at)."""
+        old = self._entries.get(call_id)
+        if old:
+            self._entries[call_id] = old.model_copy(update={"ended_at": ended_at})
 
     async def get(self, call_id: str) -> CallLogEntry | None:
         """Return the call's entry, or None."""
