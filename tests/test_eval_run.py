@@ -1,6 +1,8 @@
 """Tests for the eval runner (seam E), using a scripted fake LLM."""
 
+import json
 import re
+from datetime import date, timedelta
 
 import anthropic
 import httpx2
@@ -199,8 +201,13 @@ async def test_a_case_can_make_a_tool_fail() -> None:
         ToolCall(
             id="c2",
             name="get_rates",
-            arguments='{"room_type": "Suite", "check_in": "2026-12-10",'
-            ' "check_out": "2026-12-12"}',
+            arguments=json.dumps(
+                {
+                    "room_type": "Suite",
+                    "check_in": (date.today() + timedelta(days=7)).isoformat(),
+                    "check_out": (date.today() + timedelta(days=9)).isoformat(),
+                }
+            ),
         ),
     )
 
