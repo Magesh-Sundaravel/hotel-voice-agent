@@ -62,6 +62,13 @@ The agent keeps its own copy of the prompt and the tools, so push again whenever
 - Prompt (`src/agent/prompts/receptionist.md`): run step 4 without the tool ids, i.e. drop `--argjson ids "$TOOL_IDS"` and `| .tool_ids = $ids`.
 - A tool's description or arguments, or a new ngrok domain: updating an existing tool through the API is not verified yet (docs/external/elevenlabs.md). Edit the tool in the dashboard, or run step 3 again, run step 4 with the new ids, and delete the old tools in the dashboard.
 
-## 5. First calls in the widget: settle the open points (docs/architecture.md, Open questions)
+## 5. Post-call webhook (ended_at)
+ElevenLabs calls the backend when a call ends, so the call log gets `ended_at` (docs/tools.md, "Post-call webhook"). Do this once, after step 3.
+1. Dashboard > Agents > Settings: add a workspace webhook with the URL `https://<domain>/webhooks/post-call` (HMAC auth). ElevenLabs shows its signing secret once; put it in `.env` as `ELEVENLABS_POST_CALL_SECRET` and restart the backend.
+2. In the agent's Settings > Post-call webhooks, pick that webhook and enable only the transcript event. Leave audio and unredacted transcripts off.
+- Check: `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<domain>/webhooks/post-call -d '{}'` prints `401`. After a call that used a tool, `ended_at` is set on its `call_log` row.
+- Not verified yet (docs/external/elevenlabs-post-call.md): the signature format comes from a vendor GitHub PR, so confirm on the first real call that the webhook gets a 200 rather than a 401 in the backend log.
+
+## 6. First calls in the widget: settle the open points (docs/architecture.md, Open questions)
 - What ElevenLabs adds to the system prompt on its own (Agent > Conversations, conversation details).
 Write each answer into docs/external/elevenlabs.md and remove it from the open questions.

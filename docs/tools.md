@@ -173,3 +173,23 @@ Rules shared by the booking tools:
 - Side effects: one email to the caller; the call log gets `needs_followup` and `followup_reason = "tool_failure:<topic>"`.
 - Idempotent: yes, within one running server (key: call_id + address, any case). A second call to the same address sends nothing more; a corrected address gets its own email. A failed send releases its key so a retry can send.
 - Typical latency: under 300 ms (one guest lookup; the send runs after the reply)
+
+## Post-call webhook (not a tool)
+Not a tool: the model never sees it and it has no registry entry. ElevenLabs calls it once a call has ended, so the call log gets `ended_at`. Details of the vendor side: docs/external/elevenlabs-post-call.md.
+- Purpose: set `call_log.ended_at` for the call.
+- Route: `POST /webhooks/post-call` (`src/voice/post_call.py`), its own router, not `/tools/{name}`.
+- Auth: header `ElevenLabs-Signature: t=<unix>,v0=<hex>`. `v0` is HMAC-SHA256 of `<t>.<raw body>` with `ELEVENLABS_POST_CALL_SECRET` (a `Settings` field, not `WEBHOOK_SECRET`), compared in constant time on the raw body. `t` older than 30 minutes is refused. An unset secret refuses every request. The check runs before the body is parsed.
+- Input: JSON with `type`, `data.conversation_id` and `data.metadata.{start_time_unix_secs, call_duration_secs}`. The model ignores every other key (`extra="ignore"`), so the transcript is never read.
+- Output: `{"status": "ok"}`, HTTP 200 for everything except a failed signature check (401, `{"detail": "unauthorized"}` as on the tool webhooks).
+- Responses:
+  - Bad or missing signature, or stale `t`: 401, a warning without the body.
+  - `type` other than `post_call_transcription`: 200, nothing written.
+  - A signed body that cannot be read (not JSON, a field missing, or a time out of range): 200, a warning without the body, nothing written.
+  - No call log row for `conversation_id` (the call used no tool): 200, nothing written, no retry, no row created.
+  - Row exists: 200, `ended_at = start_time_unix_secs + call_duration_secs` (UTC).
+  - Database failure: 200, a warning with `conversation_id` only. `ended_at` stays empty.
+- Side effects: writes `call_log.ended_at` only, through `CallLogRepository` (`src/db/calls.py`). Nothing from the transcript is stored, logged or traced.
+- Idempotent: yes (key: `conversation_id`). A repeated or late delivery writes the same value again.
+- PII: the body carries the full transcript, tool results and `user_id`. It is never logged or sent to Langfuse; only `conversation_id` is logged.
+- Known gap: a tool's call log write is detached (0.5 s timeout). If this webhook arrives before it, `ended_at` is lost, with no retry.
+- Typical latency: under 300 ms (one update)

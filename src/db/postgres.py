@@ -428,11 +428,26 @@ class PostgresCallLogRepository:
         except (asyncpg.PostgresError, asyncpg.InterfaceError, OSError) as exc:
             raise CallLogError(type(exc).__name__) from exc
 
+    async def set_ended_at(self, call_id: str, ended_at: datetime) -> None:
+        """Stamp the call's entry if it has one (see CallLogRepository.set_ended_at).
+
+        Raises:
+            CallLogError: The database refused the write or could not be reached.
+        """
+        try:
+            await self._db.execute(
+                "update call_log set ended_at = $2 where call_id = $1",
+                call_id,
+                ended_at,
+            )
+        except (asyncpg.PostgresError, asyncpg.InterfaceError, OSError) as exc:
+            raise CallLogError(type(exc).__name__) from exc
+
     async def get(self, call_id: str) -> CallLogEntry | None:
         """Return the call's entry, or None."""
         row = await self._db.fetchrow(
             "select c.call_id, c.language, c.outcome, res.reference,"
-            " c.needs_followup, c.followup_reason"
+            " c.needs_followup, c.followup_reason, c.ended_at"
             " from call_log c left join reservations res on res.id = c.reservation_id"
             " where c.call_id = $1",
             call_id,

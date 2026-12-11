@@ -38,7 +38,11 @@ Tool failures are `{ok: false, reason}` with HTTP 200 so the agent can say them.
 
 ## Authentication
 One shared secret, `WEBHOOK_SECRET`, sent by ElevenLabs as a Secret-type `X-Webhook-Secret` header on tool webhooks. FastAPI compares it in constant time (`hmac.compare_digest`); an unset secret refuses every request. The secret is in `.env` locally.
-Upgrade path: signed requests (HMAC over body + timestamp).
+Upgrade path: signed requests (HMAC over body + timestamp). ElevenLabs only signs post-call webhooks, not tool calls.
+
+## Post-call webhook
+ElevenLabs calls `POST /webhooks/post-call` (`src/voice/post_call.py`) once a call has ended, and the backend sets `call_log.ended_at`. It is signed (`ElevenLabs-Signature`, HMAC-SHA256 over `<t>.<raw body>` with `ELEVENLABS_POST_CALL_SECRET`, not `WEBHOOK_SECRET`; a timestamp older than 30 minutes is refused). The contract is in docs/tools.md; the vendor details in docs/external/elevenlabs-post-call.md.
+The body carries the full transcript, so this is the one place where the conversation reaches the backend. It is read only for `conversation_id` and the call times, and never logged, traced or stored. Only `post_call_transcription` is enabled in ElevenLabs. Retries are off by default there; repeats are harmless (idempotent by `conversation_id`).
 
 ## Tool latency and retries
 ElevenLabs' minimum webhook timeout is 5 s; the backend enforces its own 4 s budget (`src/agent/loop.py`). It is above the ~1.5 s in .claude/rules/voice.md because a booking is about 10 queries at ~200 ms from the laptop to Supabase. Retries are undocumented, so assume none and keep every tool idempotent (see data-model.md).
